@@ -111,6 +111,15 @@ jobs:
         - name: Apply database migrations
           run: python -m alembic upgrade head
 
+        # Verify that all migrations are applied
+        - name: Verify migration revision
+          run: python -m alembic current --check-heads
+
+        # Detect schema and model inconsistencies
+        - name : Check database schema consistency
+          run: python -m alembic check
+
+
         # Run automated tests and coverage
         - name: Run automated tests
           run: python -m pytest -v --cov=app --cov-report=term-missing
