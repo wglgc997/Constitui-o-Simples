@@ -1,8 +1,9 @@
+
 # Constituição Simples
 
 **A Constituição brasileira em uma linguagem que todo mundo entende.**
 
-O **Constituição Simples** é um projeto open source, gratuito e de caráter educativo que busca aproximar a Constituição Federal de 1988 da realidade das pessoas. A proposta é facilitar a consulta a direitos, deveres e princípios constitucionais por meio do **texto oficial preservado**, de explicações em linguagem simples, de exemplos do cotidiano e de um glossário jurídico.
+O **Constituição Simples** é um projeto gratuito, com proposta de código aberto e de caráter educativo que busca aproximar a Constituição Federal de 1988 da realidade das pessoas. A proposta é facilitar a consulta a direitos, deveres e princípios constitucionais por meio do **texto oficial preservado**, de explicações em linguagem simples, de exemplos do cotidiano e de um glossário jurídico.
 
 A plataforma será desenvolvida com foco em **acessibilidade, navegação por temas e experiência Mobile First**. O objetivo é ampliar o acesso à informação constitucional e incentivar a compreensão dos direitos fundamentais, sem substituir o texto legal ou a orientação de profissionais do Direito.
 
@@ -26,6 +27,15 @@ A plataforma será desenvolvida com foco em **acessibilidade, navegação por te
 - **Pytest** para testes de modelagem e integração.
 - **Pydantic Settings** para configuração por variáveis de ambiente.
 
+### Integração contínua e qualidade — implementadas
+
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)
+
+- **GitHub Actions** para integração contínua.
+- **Ruff** para análise estática e formatação.
+- **pytest-cov** para relatórios de cobertura.
+
 ### Frontend — planejado
 
 ![React](https://img.shields.io/badge/React-149ECA?style=for-the-badge&logo=react&logoColor=white)
@@ -40,7 +50,7 @@ A interface web está planejada com **React, TypeScript e Tailwind CSS**, priori
 
 O **OpenRouter** foi testado como possível meio de acesso a modelos de linguagem. O pipeline definitivo de geração, validação e publicação de conteúdo ainda será implementado.
 
-Outras ferramentas previstas ou utilizadas no desenvolvimento incluem **Git, HTTPX e Ruff**.
+Outras ferramentas utilizadas incluem **Git, HTTPX, Ruff, pytest-cov e GitHub Actions**.
 
 ## Funcionalidades do MVP
 
@@ -77,6 +87,9 @@ A organização abaixo representa os principais diretórios e arquivos conhecido
 
 ```text
 Constitui-o-Simples/
+├── .github/
+│   └── workflows/
+│       └── backend-ci.yml
 ├── backend/
 │   ├── app/
 │   │   ├── core/
@@ -104,6 +117,7 @@ Constitui-o-Simples/
 │   ├── scripts/
 │   │   └── test_openrouter.py
 │   ├── alembic.ini
+│   ├── pyproject.toml
 │   ├── requirements.txt
 │   ├── requirements-dev.txt
 │   ├── .env.example
@@ -131,7 +145,7 @@ O esquema inicial possui **seis tabelas da aplicação**:
 
 O Alembic mantém adicionalmente a tabela técnica `alembic_version`.
 
-A migração inicial é **`14e6b15612f4`**. O esquema foi aplicado e conferido nos bancos de desenvolvimento e de testes. O comando `alembic check` não detectou operações pendentes na última verificação informada.
+A migração inicial é **`14e6b15612f4`**. As alterações de esquema são gerenciadas pelo Alembic.
 
 ## Ambiente local
 
@@ -154,7 +168,6 @@ source .venv/bin/activate
 
 ```bash
 cd backend
-python -m pip install -r requirements.txt
 python -m pip install -r requirements-dev.txt
 ```
 
@@ -187,7 +200,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-A revisão esperada nesta etapa é `14e6b15612f4 (head)`.
+A revisão aplicada deve corresponder ao `head` do histórico de migrações.
 
 ## Testes
 
@@ -198,7 +211,7 @@ O projeto utiliza um banco separado para testes de integração:
 | `constituicao_simples` | Desenvolvimento local. |
 | `constituicao_simples_test` | Testes automatizados de integração. |
 
-O arquivo local `backend/.env.test` deve conter uma `DATABASE_URL` apontando exclusivamente para `constituicao_simples_test`. O esquema desse banco também precisa receber as migrações antes dos testes.
+As fixtures priorizam `TEST_DATABASE_URL` e, na ausência dessa variável, utilizam `DATABASE_URL` de `backend/.env.test`. O nome do banco deve ser `constituicao_simples_test`. Antes dos testes, aplique as migrações com a variável `DATABASE_URL` do Alembic apontando explicitamente para esse banco isolado.
 
 Os testes de integração utilizam transações com rollback para não manter registros fictícios. **Não execute testes de integração contra um banco com dados reais ou de produção.**
 
@@ -212,19 +225,39 @@ python -m pytest tests/test_models.py -v
 python -m pytest tests/test_database.py -v
 
 # Suíte completa
-python -m pytest tests/ -v
+python -m pytest -v --cov=app --cov-report=term-missing
 
 # Verificar diferenças entre modelos e esquema
 python -m alembic check
 ```
 
-**Validações confirmadas até aqui:** 25 testes de modelagem e os cinco primeiros testes de integração foram aprovados. A suíte consolidada de dez testes foi preparada, mas sua aprovação integral ainda precisa ser confirmada. A migração inicial e a verificação de consistência do Alembic foram executadas com sucesso.
+## Integração contínua e qualidade de código
+
+O projeto utiliza GitHub Actions para automatizar as verificações de qualidade e integridade do backend. O workflow `Quality CI`, definido em `.github/workflows/backend-ci.yml`, é executado em pushes na `main`, pull requests direcionados à `main` e acionamentos manuais.
+
+A pipeline é composta por dois jobs independentes:
+
+- **Backend Code Quality:** validação de dependências, análise estática e formatação de código com Ruff.
+- **Backend Automated Tests:** execução de testes automatizados, relatórios de cobertura, validação de migrações e consistência do esquema em uma instância isolada do PostgreSQL 17.
+
+A branch `main` é protegida por um Ruleset que exige Pull Requests e a aprovação das verificações obrigatórias antes da integração de alterações.
+
+### Verificações locais
+
+A partir de `backend/`, com o ambiente virtual ativado:
+
+```bash
+python -m pip check
+python -m ruff check . --no-fix
+python -m ruff format --check .
+```
 
 ## Roadmap
 
 | Épico | Entrega | Situação |
 | --- | --- | --- |
-| **EP-01** | Backend, modelagem e persistência de dados | **Em finalização** — estrutura pronta; validação final da suíte e documentação. |
+| **EP-01** | Backend, modelagem e persistência de dados | **Concluído** |
+| **EP-01.5** | Continuous Integration & Code Quality | Em finalização |
 | **EP-02** | Curadoria e importação do texto constitucional | Planejado |
 | **EP-03** | Geração antecipada de conteúdo com IA | Planejado |
 | **EP-04** | Revisão, controle editorial e publicação | Planejado |
@@ -232,19 +265,6 @@ python -m alembic check
 | **EP-06** | Frontend Mobile First | Planejado |
 | **EP-07** | Testes, segurança, acessibilidade e qualidade | Planejado |
 | **EP-08** | Deploy e lançamento do MVP | Planejado |
-
-### EP-01 — Critérios de conclusão
-
-- [x] Preparar ambiente Python e dependências.
-- [x] Configurar PostgreSQL 17 no Docker Compose.
-- [x] Configurar SQLAlchemy e Alembic.
-- [x] Implementar os modelos e relacionamentos iniciais.
-- [x] Aplicar a migração inicial nos bancos de desenvolvimento e testes.
-- [x] Validar conexão e persistência de artigos, temas, explicações e exemplos.
-- [x] Validar exclusão em cascata no PostgreSQL.
-- [x] Confirmar `alembic check` sem alterações pendentes.
-- [x] Confirmar aprovação da suíte consolidada de testes de integração e modelagem.
-- [x] Revisar documentação, arquivos ignorados pelo Git e registrar o commit de conclusão.
 
 ## Princípios do projeto
 
