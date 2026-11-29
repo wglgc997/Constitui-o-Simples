@@ -81,6 +81,11 @@ class Article(Base):
         back_populates="articles",
     )
 
+    ci_validation_field: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+
     practical_examples: Mapped[list["PracticalExample"]] = relationship(
         "PracticalExample",
         back_populates="article",
