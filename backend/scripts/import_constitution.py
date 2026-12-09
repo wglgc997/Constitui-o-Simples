@@ -161,24 +161,33 @@ def import_dataset(
     db.flush()
 
 
+def run_import(db: Session, dataset: dict[str, Any]) -> None:
+    """Executa a importação em uma única transação."""
+
+    try:
+        import_dataset(db, dataset)
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+
 def main() -> None:
-    """Executa a inspeção inicial do dataset."""
+    """Executa a importação inicial do dataset."""
 
-    data = load_dataset()
+    from app.db.session import SessionLocal
 
-    articles = data["articles"]
+    dataset = load_dataset()
 
-    themes = sorted({article["theme"] for article in articles})
+    print("Iniciando importação constitucional...")
 
-    print("Dataset carregado com sucesso.")
-    print(f"Artigos: {len(articles)}")
-    print(f"Temas: {len(themes)}")
-    print(f"Status de revisão: {data['review_status']}")
+    with SessionLocal() as db:
+        run_import(db, dataset)
 
-    print("\nTemas identificados:")
-
-    for theme in themes:
-        print(f"- {theme} -> {generate_slug(theme)}")
+    print("Importação concluída com sucesso.")
+    print(f"Artigos processados: {len(dataset['articles'])}")
+    print(f"Status de revisão: {dataset['review_status']}")
 
 
 if __name__ == "__main__":
