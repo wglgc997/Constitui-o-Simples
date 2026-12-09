@@ -52,7 +52,7 @@ def db_session(test_engine):
 
         try:
             with Session(
-                bind=connection,
+                bind=connection, join_transaction_mode="create_savepoint"
             ) as session:
                 yield session
         finally:
