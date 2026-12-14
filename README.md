@@ -1,4 +1,4 @@
-
+  
 # Constituição Simples
 
 **A Constituição brasileira em uma linguagem que todo mundo entende.**
@@ -6,6 +6,7 @@
 O **Constituição Simples** é um projeto gratuito, com proposta de código aberto e de caráter educativo que busca aproximar a Constituição Federal de 1988 da realidade das pessoas. A proposta é facilitar a consulta a direitos, deveres e princípios constitucionais por meio do **texto oficial preservado**, de explicações em linguagem simples, de exemplos do cotidiano e de um glossário jurídico.
 
 A plataforma será desenvolvida com foco em **acessibilidade, navegação por temas e experiência Mobile First**. O objetivo é ampliar o acesso à informação constitucional e incentivar a compreensão dos direitos fundamentais, sem substituir o texto legal ou a orientação de profissionais do Direito.
+
 
 > **Escopo do MVP:** a primeira versão não pretende disponibilizar toda a Constituição. O lançamento será progressivo, começando por uma seleção de artigos e dispositivos relevantes para a vida cotidiana, incluindo direitos e garantias fundamentais, direitos sociais, democracia, igualdade e combate à discriminação, além de direitos dos povos indígenas. O texto constitucional original de cada dispositivo publicado permanecerá acessível.
 
@@ -146,6 +147,36 @@ O esquema inicial possui **seis tabelas da aplicação**:
 O Alembic mantém adicionalmente a tabela técnica `alembic_version`.
 
 A migração inicial é **`14e6b15612f4`**. As alterações de esquema são gerenciadas pelo Alembic.
+
+
+## Base constitucional
+
+A versão inicial do Constituição Simples contempla 29 artigos
+da Constituição Federal de 1988, organizados em 12 temas
+de relevância para a população.
+
+O conteúdo constitucional é obtido a partir da fonte oficial
+do Planalto, estruturado em JSON e armazenado no PostgreSQL,
+preservando o texto original e seus metadados.
+
+### Importação dos dados
+
+A partir do diretório `backend`, execute:
+
+```bash
+python -m scripts.import_constitution
+```
+
+O importador utiliza transações e evita a duplicação de
+artigos, temas e associações em execuções sucessivas.
+
+### Fonte oficial
+
+[Constituição Federal — Planalto](https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm)
+
+O conteúdo permanece sujeito à conferência de vigência
+constitucional e revisão antes da publicação.
+
 
 ## Ambiente local
 
