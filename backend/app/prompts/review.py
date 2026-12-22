@@ -1,4 +1,5 @@
 """Prompt para revisão automatizada de conteúdo constitucional gerado por IA."""
+
 import json
 from typing import Literal
 
