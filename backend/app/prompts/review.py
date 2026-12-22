@@ -1,7 +1,4 @@
-"""Auditor de conteúdo gerado pela IA"""
-
-"""""Prompt para revisao automatizada do conteudo constitucional."""
-
+"""Prompt para revisão automatizada de conteúdo constitucional gerado por IA."""
 import json
 from typing import Literal
 
