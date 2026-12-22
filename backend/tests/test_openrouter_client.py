@@ -410,3 +410,15 @@ def test_ignore_other_models(client, mock_request):
     client.validate_model()
 
     mock_request.assert_called_once()
+
+
+def test_authorization_header_format():
+    config = Settings(
+        DATABASE_URL="postgresql://test:test@localhost/test",
+        OPENROUTER_API_KEY="test-api-key",
+    )
+
+    client = OpenRouterClient(config=config)
+
+    assert client._headers["Authorization"] == "Bearer test-api-key"
+    assert client._headers["Content-Type"] == "application/json"

@@ -32,10 +32,12 @@ class OpenRouterClient:
             raise OpenRouterConfigurationError("API Key do OpenRouter nao configurada.")
 
         if not self.model.endswith(":free"):
-            raise OpenRouterConfigurationError("Apenas modelos gratuitos sao permitidos.")
+            raise OpenRouterConfigurationError(
+                "Apenas modelos gratuitos sao permitidos."
+            )
 
         self._headers = {
-            "Authorization": f"Bearer{config.OPENROUTER_API_KEY.get_secret_value()}",
+            "Authorization": f"Bearer {config.OPENROUTER_API_KEY.get_secret_value()}",
             "Content-Type": "application/json",
         }
 
