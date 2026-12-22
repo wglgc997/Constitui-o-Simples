@@ -1,6 +1,9 @@
+"""Configuracoes da aplicacao."""
+
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -16,11 +19,13 @@ class Settings(BaseSettings):
     # Frontend
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
 
-    # Inteligencia Artificial
-    LLM_PROVIDER: str = "openrouter"
-    LLM_BASE_URL: str = "https://openrouter.ai/api/v1"
-    LLM_API_KEY: str = ""
-    LLM_MODEL: str = ""
+    # OpenRouter
+    OPENROUTER_API_KEY: SecretStr | None = None
+    OPENROUTER_BASE_URL: Literal["https://openrouter.ai/api/v1"] = (
+        "https://openrouter.ai/api/v1"
+    )
+    OPENROUTER_MODEL: str = "nvidia/nemotron-3-ultra-550b-a55b:free"
+    OPENROUTER_TIMEOUT: int = Field(default=120, gt=0, le=600)
 
     # Geracao antecipada
     AI_GENERATION_ENABLED: bool = True
@@ -37,6 +42,18 @@ class Settings(BaseSettings):
         extra="ignore",
         case_sensitive=False,
     )
+
+    @field_validator("OPENROUTER_MODEL")
+    @classmethod
+    def validate_free_model(cls, value: str) -> str:
+        """Permite apenas variantes gratuitas."""
+
+        value = value.strip()
+
+        if not value.endswith(":free"):
+            raise ValueError("Apenas modelos gratuitos do OpenRouter sao permitidos.")
+
+        return value
 
 
 @lru_cache
