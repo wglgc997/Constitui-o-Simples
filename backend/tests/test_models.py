@@ -222,6 +222,17 @@ def test_glossary_term_table():
         "definition",
         "created_at",
         "updated_at",
+        "source_article_id",
+        "device_reference",
+        "ai_model",
+        "prompt_version",
+        "requires_review",
+        "review_notes",
+        "review_status",
+        "review_level",
+        "reviewed_at",
+        "published_at",
+        "ai_review",
     }
 
 

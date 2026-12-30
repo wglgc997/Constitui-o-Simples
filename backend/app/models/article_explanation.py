@@ -3,7 +3,8 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -44,7 +45,7 @@ class ArticleExplanation(Base):
         nullable=True,
     )
 
-    simplified_text: Mapped[str | None] = mapped_column(
+    simplified_text: Mapped[str] = mapped_column(
         Text,
         nullable=False,
     )
@@ -66,7 +67,7 @@ class ArticleExplanation(Base):
         default="none",
     )
 
-    reviewed_at: Mapped[DateTime | None] = mapped_column(
+    reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )
@@ -87,6 +88,30 @@ class ArticleExplanation(Base):
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
+    )
+
+    prompt_version: Mapped[str | None] = mapped_column(
+        String(30),
+        nullable=True,
+    )
+
+    requires_review: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+
+    review_notes: Mapped[list[str]] = mapped_column(
+        JSONB,
+        nullable=False,
+        default=list,
+        server_default="[]",
+    )
+
+    ai_review: Mapped[dict | None] = mapped_column(
+        JSONB,
+        nullable=True,
     )
 
     article: Mapped["Article"] = relationship(
